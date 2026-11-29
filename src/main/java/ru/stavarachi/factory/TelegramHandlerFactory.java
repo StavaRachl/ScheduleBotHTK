@@ -2,24 +2,22 @@ package ru.stavarachi.factory;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import ru.stavarachi.factory.components.CommandHandlerComponent;
 import ru.stavarachi.factory.components.TelegramComponent;
 import ru.stavarachi.factory.components.TelegramHandlerComponent;
-import ru.stavarachi.handler.CommandHandler;
-import ru.stavarachi.handler.FeedbackCallbackHandler;
-import ru.stavarachi.handler.GroupCallbackHandler;
-import ru.stavarachi.handler.SettingsCallbackHandler;
+import ru.stavarachi.handler.*;
 
 public final class TelegramHandlerFactory {
     private TelegramHandlerFactory() {}
 
     @NotNull
-    @Contract("_ -> new")
-    public static TelegramHandlerComponent create(@NotNull TelegramComponent telegramComponent) {
+    @Contract("_, _ -> new")
+    public static TelegramHandlerComponent create(@NotNull TelegramComponent telegramComponent, CommandHandlerComponent commandHandlerComponent) {
 
         CommandHandler commandHandler = new CommandHandler(
                 telegramComponent.botCommandService(),
                 telegramComponent.userSettingService(),
-                telegramComponent.commandService()
+                commandHandlerComponent
         );
 
         GroupCallbackHandler groupCallbackHandler = new GroupCallbackHandler(
@@ -40,11 +38,18 @@ public final class TelegramHandlerFactory {
                 telegramComponent.feedbackService()
         );
 
+        DayOfWeekCallbackHandler dayOfWeekCallbackHandler = new DayOfWeekCallbackHandler(
+                telegramComponent.messageUtil(),
+                telegramComponent.userSettingService(),
+                commandHandlerComponent.scheduleCommandHandler()
+        );
+
         return new TelegramHandlerComponent(
                 commandHandler,
                 groupCallbackHandler,
                 settingsCallbackHandler,
-                feedbackCallbackHandler
+                feedbackCallbackHandler,
+                dayOfWeekCallbackHandler
         );
     }
 }

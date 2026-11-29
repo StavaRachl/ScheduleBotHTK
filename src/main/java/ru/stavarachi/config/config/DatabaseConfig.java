@@ -1,4 +1,4 @@
-package ru.stavarachi.config;
+package ru.stavarachi.config.config;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;

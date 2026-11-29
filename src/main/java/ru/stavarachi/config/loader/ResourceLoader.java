@@ -1,4 +1,4 @@
-package ru.stavarachi.config;
+package ru.stavarachi.config.loader;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -2,7 +2,7 @@ package ru.stavarachi.factory;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
-import ru.stavarachi.config.DatabaseConfig;
+import ru.stavarachi.config.config.DatabaseConfig;
 import ru.stavarachi.database.DatabaseInitializer;
 import ru.stavarachi.database.DatabaseManager;
 import ru.stavarachi.factory.components.DatabaseComponent;

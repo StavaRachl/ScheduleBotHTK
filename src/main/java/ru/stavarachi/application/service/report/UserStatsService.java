@@ -70,12 +70,12 @@ public class UserStatsService {
                 .append("\n")
 
                 .append("\n")
-                .append("🏆Топ 5 самых популярных групп")
+                .append("🏆Топ 10 самых популярных групп")
                 .append("\n");
 
         unique.stream()
                 .sorted(Comparator.comparingInt(this::countGroup).reversed())
-                .limit(5)
+                .limit(10)
                 .forEach(group -> message.append("\t\t📗")
                         .append(group)
                         .append(" - ")

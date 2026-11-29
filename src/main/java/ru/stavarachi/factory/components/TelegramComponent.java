@@ -1,9 +1,6 @@
 package ru.stavarachi.factory.components;
 
-import ru.stavarachi.application.service.FeedbackService;
-import ru.stavarachi.application.service.UserInfoService;
-import ru.stavarachi.application.service.UserService;
-import ru.stavarachi.application.service.UserSettingService;
+import ru.stavarachi.application.service.*;
 import ru.stavarachi.infrastructure.telegram.*;
 import ru.stavarachi.application.service.report.UserExcelGenerator;
 import ru.stavarachi.application.service.report.UserReportService;
@@ -21,12 +18,12 @@ public record TelegramComponent(
         UserService userService,
         UserSettingService userSettingService,
         UserInfoService userInfoService,
+        RegistrationService registrationService,
         GroupKeyboardService groupKeyboardService,
         SettingsKeyboardService settingsKeyboardService,
         FeedbackKeyboardService feedbackKeyboardService,
         DayOfWeekKeyboardService dayOfWeekKeyboardService,
         BotCommandService botCommandService,
-        CommandService commandService,
         UserExcelGenerator userExcelGenerator,
         UserReportService userReportService,
         UserStatsService userStatsService,

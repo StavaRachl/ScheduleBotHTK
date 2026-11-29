@@ -1,6 +1,7 @@
 package ru.stavarachi.config;
 
 import io.github.cdimascio.dotenv.Dotenv;
+import ru.stavarachi.config.config.DatabaseConfig;
 
 public class AppConfig {
     private final Dotenv dotenv = Dotenv.configure()

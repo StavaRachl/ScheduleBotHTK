@@ -39,8 +39,9 @@ public class DayOfWeekKeyboardService {
 
         return new InlineKeyboardMarkup(
                 List.of(
-                        List.of(monday, tuesday, wednesday),
-                        List.of(thursday, friday, saturday)
+                        List.of(monday, tuesday),
+                        List.of(wednesday, thursday),
+                        List.of(friday, saturday)
                 )
         );
     }

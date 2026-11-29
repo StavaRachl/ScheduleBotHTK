@@ -4,21 +4,26 @@ import org.jetbrains.annotations.NotNull;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import ru.stavarachi.application.service.UserSettingService;
 import ru.stavarachi.application.util.MessageUtil;
+import ru.stavarachi.domain.user.UserSettings;
+import ru.stavarachi.infrastructure.telegram.handler.ScheduleCommandHandler;
 import ru.stavarachi.infrastructure.telegram.keyboards.DayOfWeekKeyboardService;
 import ru.stavarachi.port.Handler;
 
-public class DayOfWeekCallbackHandler implements Handler<String> {
+public class DayOfWeekCallbackHandler implements Handler<Void> {
     private final MessageUtil messageUtil;
-    private final DayOfWeekKeyboardService dayOfWeekKeyboardService;
+    private final UserSettingService userSettingService;
+    private final ScheduleCommandHandler scheduleCommandHandler;
 
-    public DayOfWeekCallbackHandler(MessageUtil messageUtil, DayOfWeekKeyboardService dayOfWeekKeyboardService) {
+    public DayOfWeekCallbackHandler(MessageUtil messageUtil, UserSettingService userSettingService, ScheduleCommandHandler scheduleCommandHandler) {
         this.messageUtil = messageUtil;
-        this.dayOfWeekKeyboardService = dayOfWeekKeyboardService;
+        this.userSettingService = userSettingService;
+        this.scheduleCommandHandler = scheduleCommandHandler;
     }
 
     @Override
-    public String handle(@NotNull Update update, TelegramLongPollingBot bot) throws Exception {
+    public Void handle(@NotNull Update update, TelegramLongPollingBot bot) throws Exception {
         if (!update.hasCallbackQuery()) {
             return null;
         }
@@ -26,37 +31,19 @@ public class DayOfWeekCallbackHandler implements Handler<String> {
         CallbackQuery callbackQuery = update.getCallbackQuery();
         String data = callbackQuery.getData();
 
+        Long chatId = callbackQuery.getMessage().getChatId();
+
+        UserSettings settings = userSettingService.getSetting(chatId).orElseThrow();
+
         if (!data.startsWith("day:")) {
             return null;
         }
 
+        int index = data.indexOf(':');
+        String day = data.substring(index + 1);
+
         messageUtil.answerCallbackQuery(bot, callbackQuery, null, false);
-
-        switch (data) {
-            case "day:Понедельник" -> {
-                return "Понедельник";
-            }
-
-            case "day:Вторник" -> {
-                return "Вторник";
-            }
-
-            case "day:Среда" -> {
-                return "Среда";
-            }
-
-            case "day:Четверг" -> {
-                return "Четверг";
-            }
-
-            case "day:Пятница" -> {
-                return "Пятница";
-            }
-
-            case "day:Суббота" -> {
-                return "Суббота";
-            }
-        }
+        scheduleCommandHandler.nextRaspCommand(bot, chatId, settings, day);
 
         return null;
     }

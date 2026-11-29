@@ -56,35 +56,18 @@ public final class TelegramFactory {
 
         UserStatsService userStatsService = new UserStatsService(userService, userSettingService);
 
-
-        CommandService commandService = new CommandService(
-                messageUtil,
-                timeUtil,
-                registrationService,
-                scheduleComponent.scheduleService(),
-                groupKeyboardService,
-                settingsKeyboardService,
-                feedbackKeyboardService,
-                dayOfWeekKeyboardService,
-                userReportService,
-                feedbackService,
-                userStatsService,
-                userService,
-                userSettingService
-        );
-
         return new TelegramComponent(
                 messageUtil,
                 timeUtil,
                 userService,
                 userSettingService,
                 userInfoService,
+                registrationService,
                 groupKeyboardService,
                 settingsKeyboardService,
                 feedbackKeyboardService,
                 dayOfWeekKeyboardService,
                 botCommandService,
-                commandService,
                 userExcelGenerator,
                 userReportService,
                 userStatsService,

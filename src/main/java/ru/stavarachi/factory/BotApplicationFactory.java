@@ -11,14 +11,15 @@ public final class BotApplicationFactory {
     private BotApplicationFactory() {}
 
     @NotNull
-    public static BotApplication create(String botToken, String userName, DatabaseComponent databaseComponent) throws Exception {
+    public static BotApplication create(String botToken, String userName, DatabaseComponent databaseComponent, AppConfig appConfig) throws Exception {
         ScheduleConfig scheduleConfig = new ScheduleConfig();
         PathConfig pathConfig = new PathConfig();
 
         ExcelComponent excelComponent = ExcelFactory.create(scheduleConfig);
         ScheduleComponent scheduleComponent = ScheduleFactory.create(pathConfig, scheduleConfig, excelComponent);
         TelegramComponent telegramComponent = TelegramFactory.create(databaseComponent, scheduleComponent);
-        TelegramHandlerComponent telegramHandlerComponent = TelegramHandlerFactory.create(telegramComponent);
+        CommandHandlerComponent commandHandlerComponent = CommandHandlerFactory.Create(telegramComponent, scheduleComponent, scheduleConfig, appConfig);
+        TelegramHandlerComponent telegramHandlerComponent = TelegramHandlerFactory.create(telegramComponent, commandHandlerComponent);
 
         return new BotApplication(
                 botToken,
@@ -26,7 +27,8 @@ public final class BotApplicationFactory {
                 telegramHandlerComponent.commandHandler(),
                 telegramHandlerComponent.groupCallbackHandler(),
                 telegramHandlerComponent.settingsCallbackHandler(),
-                telegramHandlerComponent.feedbackCallbackHandler()
+                telegramHandlerComponent.feedbackCallbackHandler(),
+                telegramHandlerComponent.dayOfWeekCallbackHandler()
         );
     }
 }

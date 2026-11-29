@@ -6,8 +6,8 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import ru.stavarachi.application.service.UserSettingService;
 import ru.stavarachi.config.*;
 import ru.stavarachi.domain.user.UserSettings;
+import ru.stavarachi.factory.components.CommandHandlerComponent;
 import ru.stavarachi.infrastructure.telegram.BotCommandService;
-import ru.stavarachi.infrastructure.telegram.CommandService;
 import ru.stavarachi.port.Handler;
 
 import java.util.Optional;
@@ -15,17 +15,15 @@ import java.util.Optional;
 public class CommandHandler implements Handler<Void> {
     private final BotCommandService botCommandService;
     private final UserSettingService userSettingService;
-    private final CommandService commandService;
+    private final CommandHandlerComponent commandHandlerComponent;
 
-    private final PathConfig pathConfig = new PathConfig();
-
-    public CommandHandler(BotCommandService botCommandService, UserSettingService userSettingService, CommandService commandService) {
+    public CommandHandler(BotCommandService botCommandService, UserSettingService userSettingService, CommandHandlerComponent commandHandlerComponent) {
         this.botCommandService = botCommandService;
         this.userSettingService = userSettingService;
-        this.commandService = commandService;
+        this.commandHandlerComponent = commandHandlerComponent;
     }
 
-    private final String callsPath = pathConfig.getCallsPath();
+    private final String callsPath = PathConfig.getCallsPath();
 
     public Void handle(@NotNull Update update, TelegramLongPollingBot bot) throws Exception {
         botCommandService.register(bot);
@@ -37,7 +35,7 @@ public class CommandHandler implements Handler<Void> {
         Optional<UserSettings> optionalUserSettings = userSettingService.getSetting(chatId);
 
         if (optionalUserSettings.isEmpty()) {
-            commandService.startCommand(bot, update, chatId);
+            commandHandlerComponent.startCommandHandler().startCommand(bot, update, chatId);
             return null;
         }
 
@@ -51,19 +49,19 @@ public class CommandHandler implements Handler<Void> {
         }
 
         switch (cmd) {
-            case "/start" -> commandService.startCommand(bot, update, chatId);
-            case "/rasp" -> commandService.raspCommand(bot, chatId, userSettings);
-            case "/nextrasp" -> commandService.setDayForRaspCommand(bot, chatId);
-            case "/setdefaultgroup" -> commandService.setDefaultGroupCommand(bot, chatId);
-            case "/settings" -> commandService.settings(bot, chatId);
-            case "/feedback" -> commandService.sendFeedback(bot, chatId, commandSplit[1]);
-            case "/zvonki" -> commandService.zvonkiCommand(bot, chatId, callsPath);
-            case "/info" -> commandService.infoCommand(bot, chatId);
-            case "/log" -> commandService.logCommand(bot, chatId);
-            case "/users" -> commandService.usersCommand(bot, chatId);
-            case "/send" -> commandService.sendMessage(bot, chatId, userSettingService.getAll(), commandSplit[1]);
-            case "/fb" -> commandService.feedbackActive(bot, chatId);
-            case "/fba" -> commandService.feedbackArchive(bot, chatId);
+            case "/start" -> commandHandlerComponent.startCommandHandler().startCommand(bot, update, chatId);
+            case "/rasp" -> commandHandlerComponent.scheduleCommandHandler().raspCommand(bot, chatId, userSettings);
+            case "/nextrasp" -> commandHandlerComponent.scheduleCommandHandler().setDayForRaspCommand(bot, chatId);
+            case "/setdefaultgroup" -> commandHandlerComponent.groupCommandHandler().setDefaultGroupCommand(bot, chatId);
+            case "/settings" -> commandHandlerComponent.settingsCommandHandler().settings(bot, chatId);
+            case "/feedback" -> commandHandlerComponent.feedbackCommandHandler().sendFeedback(bot, chatId, commandSplit[1]);
+            case "/zvonki" -> commandHandlerComponent.scheduleCommandHandler().zvonkiCommand(bot, chatId, callsPath);
+            case "/info" -> commandHandlerComponent.infoCommandHandler().infoCommand(bot, chatId);
+            case "/log" -> commandHandlerComponent.adminCommandHandler().logCommand(bot, chatId);
+            case "/users" -> commandHandlerComponent.adminCommandHandler().usersCommand(bot, chatId);
+            case "/send" -> commandHandlerComponent.adminCommandHandler().sendMessage(bot, chatId, userSettingService.getAll(), commandSplit[1]);
+            case "/fb" -> commandHandlerComponent.feedbackCommandHandler().feedbackActive(bot, chatId);
+            case "/fba" -> commandHandlerComponent.feedbackCommandHandler().feedbackArchive(bot, chatId);
             default -> {}
         }
         return null;

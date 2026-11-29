@@ -1,6 +1,6 @@
 package ru.stavarachi.database;
 
-import ru.stavarachi.config.DatabaseConfig;
+import ru.stavarachi.config.config.DatabaseConfig;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

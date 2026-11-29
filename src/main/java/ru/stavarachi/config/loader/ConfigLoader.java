@@ -1,7 +1,8 @@
-package ru.stavarachi.config;
+package ru.stavarachi.config.loader;
 
 import io.github.cdimascio.dotenv.Dotenv;
 import org.jetbrains.annotations.NotNull;
+import ru.stavarachi.config.config.DatabaseConfig;
 
 public class ConfigLoader {
     private final Dotenv dotenv;

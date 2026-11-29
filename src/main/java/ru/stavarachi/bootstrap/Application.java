@@ -7,8 +7,8 @@ import org.telegram.telegrambots.meta.TelegramBotsApi;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 import ru.stavarachi.config.AppConfig;
-import ru.stavarachi.config.ConfigLoader;
-import ru.stavarachi.config.DatabaseConfig;
+import ru.stavarachi.config.loader.ConfigLoader;
+import ru.stavarachi.config.config.DatabaseConfig;
 import ru.stavarachi.config.StorageConfig;
 import ru.stavarachi.factory.BotApplicationFactory;
 import ru.stavarachi.factory.DatabaseFactory;
@@ -34,7 +34,7 @@ public class Application {
             String token = appConfig.getTokenMain();
             String userName = appConfig.getUserNameMain();
 
-            BotApplication bot = BotApplicationFactory.create(token, userName, databaseComponent);
+            BotApplication bot = BotApplicationFactory.create(token, userName, databaseComponent, appConfig);
 
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
             api.registerBot(bot);

@@ -5,10 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import ru.stavarachi.config.*;
-import ru.stavarachi.handler.CommandHandler;
-import ru.stavarachi.handler.FeedbackCallbackHandler;
-import ru.stavarachi.handler.GroupCallbackHandler;
-import ru.stavarachi.handler.SettingsCallbackHandler;
+import ru.stavarachi.handler.*;
 
 import java.io.IOException;
 
@@ -18,11 +15,12 @@ public class BotApplication extends TelegramLongPollingBot {
     private final GroupCallbackHandler groupCallbackHandler;
     private final SettingsCallbackHandler settingsCallbackHandler;
     private final FeedbackCallbackHandler feedbackCallbackHandler;
+    private final DayOfWeekCallbackHandler dayOfWeekCallbackHandler;
 
     private final Logger log = LoggerFactory.getLogger(BotApplication.class);
     private final ScheduleConfig scheduleConfig = new ScheduleConfig();
 
-    public BotApplication(String botToken, String userName, CommandHandler commandHandler, GroupCallbackHandler groupCallbackHandler, SettingsCallbackHandler settingsCallbackHandler, FeedbackCallbackHandler feedbackCallbackHandler) throws IOException {
+    public BotApplication(String botToken, String userName, CommandHandler commandHandler, GroupCallbackHandler groupCallbackHandler, SettingsCallbackHandler settingsCallbackHandler, FeedbackCallbackHandler feedbackCallbackHandler, DayOfWeekCallbackHandler dayOfWeekCallbackHandler) throws IOException {
         super(botToken);
 
         this.userName = userName;
@@ -30,6 +28,7 @@ public class BotApplication extends TelegramLongPollingBot {
         this.groupCallbackHandler = groupCallbackHandler;
         this.settingsCallbackHandler = settingsCallbackHandler;
         this.feedbackCallbackHandler = feedbackCallbackHandler;
+        this.dayOfWeekCallbackHandler = dayOfWeekCallbackHandler;
     }
 
     @Override
@@ -52,6 +51,10 @@ public class BotApplication extends TelegramLongPollingBot {
 
                 if (data.startsWith("feedback:")) {
                     feedbackCallbackHandler.handle(update, this);
+                }
+
+                if (data.startsWith("day:")) {
+                    dayOfWeekCallbackHandler.handle(update, this);
                 }
             }
         } catch (Exception e) {
