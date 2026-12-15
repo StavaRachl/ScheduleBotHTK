@@ -10,9 +10,11 @@ import ru.stavarachi.port.ScheduleReader;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 public class ExcelChangeService implements ScheduleChangeReader<Change> {
@@ -26,7 +28,6 @@ public class ExcelChangeService implements ScheduleChangeReader<Change> {
     @Override
     public List<Change> getChangeOfPair(String targetGroup, String typeOfChange, int startRow) {
         List<Change> listOfChangePair = new ArrayList<>();
-        Object pairNum = null;
 
         try (FileInputStream fileInputStream = new FileInputStream(path.toFile()); Workbook workbook = new XSSFWorkbook(fileInputStream)) {
             Sheet sheet = getSheduleSheet(workbook);
@@ -42,11 +43,19 @@ public class ExcelChangeService implements ScheduleChangeReader<Change> {
 
                 Cell pairCell = row.getCell(1);
 
-                switch (pairCell.getCellType()) {
-                    case NUMERIC -> pairNum = (int) pairCell.getNumericCellValue();
-                    case STRING -> pairNum = pairCell.getStringCellValue();
-                    default -> dataFormatter.formatCellValue(cell);
-                }
+                System.out.println(pairCell.getCellType());
+
+                Object pairNum = switch (pairCell.getCellType()) {
+                    case NUMERIC -> {
+                        BigDecimal value = BigDecimal.valueOf(pairCell.getNumericCellValue());
+
+                        yield value.stripTrailingZeros().scale() <= 0
+                                ? value.intValueExact()
+                                : value.toPlainString().replace(".", ",");
+                    }
+                    case STRING -> pairCell.getStringCellValue();
+                    default -> null;
+                };
 
                 String pairName = row.getCell(2).getStringCellValue();
                 String pairAuthor = row.getCell(3).getStringCellValue();
