@@ -16,7 +16,7 @@ import ru.stavarachi.factory.components.DatabaseComponent;
 
 @Slf4j
 public class Application {
-    public void initialize() {
+    public static void initialize() {
         try {
             final Logger log = LoggerFactory.getLogger(Application.class);
             StorageConfig.initialize();

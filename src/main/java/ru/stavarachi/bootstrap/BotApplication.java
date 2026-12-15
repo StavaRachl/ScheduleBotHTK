@@ -9,7 +9,7 @@ import ru.stavarachi.handler.*;
 
 import java.io.IOException;
 
-public class BotApplication extends TelegramLongPollingBot {
+public final class BotApplication extends TelegramLongPollingBot {
     private String userName;
     private final CommandHandler commandHandler;
     private final GroupCallbackHandler groupCallbackHandler;
